@@ -9,7 +9,7 @@ Aplicación Android de gestión empresarial offline, creada con Flutter y Dart a
 - Compras y reposición rápida hasta el stock mínimo.
 - Validación atómica de existencias: una venta sin stock suficiente no modifica la base de datos.
 - Catálogo, contactos, cobros pendientes e historial con anulación y ajuste de stock.
-- Interfaz oscura adaptable a pantallas de teléfono.
+- Interfaz oscura refinada, adaptable a pantallas de teléfono, con controles de compra y venta claramente interactivos.
 
 ## Obtener un APK desde el móvil
 
