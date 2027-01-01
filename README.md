@@ -5,6 +5,7 @@ Aplicación Android de gestión empresarial offline, creada con Flutter y Dart a
 ## Funciones
 
 - Inicio con resumen de cobros, ingresos y valor del inventario.
+- Acceso desde la marca de Inicio a una ficha destacada con la identidad y los datos operativos configurados de ERP Juan.
 - Botón flotante de operación rápida para registrar ventas o compras con contactos existentes, sin crear contactos durante el flujo.
 - Ventas con carrito de varios productos, tarifa PVP o colaborador e IVA del 21%.
 - Precio unitario libre para ventas normales y rápidas.
