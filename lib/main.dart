@@ -6,18 +6,20 @@ import 'models/product.dart';
 import 'models/sale_line_item.dart';
 import 'models/transaction_model.dart';
 import 'utils/money.dart';
+import 'views/operation_mode_selector.dart';
 
 void main() => runApp(const ErpJuanApp());
 
-const _background = Color(0xFF080D17);
-const _surface = Color(0xFF111A2A);
-const _surfaceAlt = Color(0xFF0B1220);
-const _outline = Color(0xFF202D40);
-const _blue = Color(0xFF3983FF);
-const _teal = Color(0xFF13B8A6);
-const _muted = Color(0xFF91A1B7);
-const _red = Color(0xFFFF454D);
-const _amber = Color(0xFFFFA900);
+const _background = Color(0xFF0D1219);
+const _surface = Color(0xFF151D28);
+const _surfaceAlt = Color(0xFF101720);
+const _outline = Color(0xFF283442);
+const _blue = Color(0xFF82AFFF);
+const _teal = Color(0xFF47C9A2);
+const _muted = Color(0xFF9AA8B8);
+const _red = Color(0xFFF07878);
+const _amber = Color(0xFFE7B665);
+const _heading = Color(0xFFF1F4F8);
 
 class ErpJuanApp extends StatelessWidget {
   const ErpJuanApp({super.key});
@@ -41,21 +43,99 @@ class ErpJuanApp extends StatelessWidget {
             foregroundColor: Colors.white,
             elevation: 0,
           ),
+          dividerColor: _outline,
+          textTheme: const TextTheme(
+            headlineSmall: TextStyle(
+              color: _heading,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.45,
+            ),
+            titleLarge: TextStyle(
+              color: _heading,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.2,
+            ),
+            titleMedium: TextStyle(
+              color: _heading,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+            bodyMedium: TextStyle(
+              color: _heading,
+              fontSize: 14,
+              height: 1.4,
+            ),
+            bodySmall: TextStyle(
+              color: _muted,
+              fontSize: 12,
+              height: 1.35,
+            ),
+          ),
+          navigationBarTheme: NavigationBarThemeData(
+            height: 72,
+            backgroundColor: _surface,
+            indicatorColor: _blue.withValues(alpha: .13),
+            labelTextStyle: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return TextStyle(
+                color: selected ? _blue : _muted,
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              );
+            }),
+            iconTheme: WidgetStateProperty.resolveWith((states) {
+              final selected = states.contains(WidgetState.selected);
+              return IconThemeData(color: selected ? _blue : _muted, size: 21);
+            }),
+          ),
+          chipTheme: ChipThemeData(
+            backgroundColor: _surfaceAlt,
+            selectedColor: _blue.withValues(alpha: .15),
+            side: const BorderSide(color: _outline),
+            labelStyle: const TextStyle(color: _muted, fontSize: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+          ),
+          dialogTheme: DialogThemeData(
+            backgroundColor: _surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            titleTextStyle: const TextStyle(
+              color: _heading,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          snackBarTheme: SnackBarThemeData(
+            backgroundColor: const Color(0xFF263343),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          filledButtonTheme: FilledButtonThemeData(
+            style: FilledButton.styleFrom(
+              backgroundColor: _blue,
+              foregroundColor: const Color(0xFF0C1420),
+              textStyle: const TextStyle(fontWeight: FontWeight.w700),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            ),
+          ),
           inputDecorationTheme: InputDecorationTheme(
             filled: true,
             fillColor: _surfaceAlt,
             hintStyle: const TextStyle(color: _muted),
             labelStyle: const TextStyle(color: _muted),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(color: _outline),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(color: _outline),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(color: _blue, width: 1.5),
             ),
           ),
@@ -104,8 +184,6 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-        backgroundColor: _background,
-        indicatorColor: _blue.withValues(alpha: .18),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Inicio'),
@@ -153,38 +231,65 @@ class DashboardScreen extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 46,
+                    height: 46,
                     decoration: BoxDecoration(
-                      color: _blue,
-                      borderRadius: BorderRadius.circular(18),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [_blue, Color(0xFF537ED0)],
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _blue.withValues(alpha: .18),
+                          blurRadius: 18,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
                     alignment: Alignment.center,
-                    child: const Text('J', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'J',
+                      style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Color(0xFF101925)),
+                    ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('ERP Juan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                        Text('ERP Juan', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.3)),
                         SizedBox(height: 4),
-                        Text('●  Offline · Datos en este dispositivo', style: TextStyle(color: _muted, fontSize: 12)),
+                        Row(
+                          children: [
+                            Icon(Icons.circle, color: _teal, size: 8),
+                            SizedBox(width: 6),
+                            Text('Sistema local activo', style: TextStyle(color: _muted, fontSize: 11)),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                  IconButton(
-                        tooltip: 'Actualizar',
-                        onPressed: onRefresh,
-                        icon: const Icon(Icons.refresh_rounded),
+                  IconButton.filledTonal(
+                    tooltip: 'Actualizar',
+                    onPressed: onRefresh,
+                    icon: const Icon(Icons.refresh_rounded, size: 20),
                   ),
+                  const SizedBox(width: 6),
                   IconButton.filled(
+                    tooltip: 'Nueva operación',
                     onPressed: () => onNavigate(1),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add_rounded),
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 20),
+              _DashboardHero(
+                amount: fmtEuro(income),
+                onTap: () => onNavigate(1),
+              ),
+              const SizedBox(height: 18),
               if (pending.isNotEmpty)
                 _AlertCard(
                   title: '${pending.length} cobro(s) pendiente(s) · ${fmtEuro(pendingTotal)}',
@@ -197,7 +302,7 @@ class DashboardScreen extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 14,
                 mainAxisSpacing: 14,
-                childAspectRatio: 1.34,
+                childAspectRatio: 1.23,
                 children: [
                   _MetricCard(
                     title: 'Por cobrar',
@@ -232,17 +337,25 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               _Panel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.notifications_none_rounded, color: _amber),
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: _amber.withValues(alpha: .12),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: const Icon(Icons.notifications_none_rounded, color: _amber, size: 19),
+                        ),
                         const SizedBox(width: 10),
                         const Expanded(
-                          child: Text('Próximos cobros', style: TextStyle(color: _amber, fontWeight: FontWeight.w700)),
+                          child: Text('Próximos cobros', style: TextStyle(fontWeight: FontWeight.w700)),
                         ),
                         TextButton(onPressed: () => onNavigate(3), child: const Text('Ver todos')),
                       ],
@@ -263,15 +376,16 @@ class DashboardScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               _Panel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Rendimiento de ventas', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 4),
-                    const Text('Ingresos cobrados · IVA incluido', style: TextStyle(color: _muted)),
-                    const SizedBox(height: 20),
+                    const _SectionHeading(
+                      title: 'Rendimiento de ventas',
+                      subtitle: 'Ingresos cobrados · IVA incluido',
+                    ),
+                    const SizedBox(height: 18),
                     SizedBox(
                       height: 170,
                       child: _SalesChart(
@@ -320,26 +434,60 @@ class _ChartPainter extends CustomPainter {
     const bottom = 28.0;
     final graphHeight = size.height - top - bottom;
     final maxValue = values.fold<double>(1, (max, value) => value > max ? value : max);
-    final grid = Paint()..color = _outline;
+    final grid = Paint()
+      ..color = _outline.withValues(alpha: .72)
+      ..strokeWidth = 1;
     final line = Paint()
       ..color = _blue
-      ..strokeWidth = 3
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
     for (var i = 0; i < 4; i++) {
       final y = top + graphHeight * i / 3;
       canvas.drawLine(Offset(left, y), Offset(size.width, y), grid);
-      _drawText(canvas, i == 0 ? fmtEuro(maxValue) : '', Offset(0, y - 8));
+      if (i == 0 || i == 3) {
+        _drawText(
+          canvas,
+          i == 0 ? fmtEuro(maxValue) : '0',
+          Offset(0, y - 8),
+        );
+      }
     }
     if (values.isEmpty) return;
     final path = Path();
+    final points = <Offset>[];
     for (var i = 0; i < values.length; i++) {
-      final x = left + (size.width - left) * i / (values.length - 1);
+      final x = left + (size.width - left - 4) * i / (values.length - 1);
       final y = top + graphHeight * (1 - values[i] / maxValue);
-      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
-      canvas.drawCircle(Offset(x, y), 3.5, Paint()..color = _blue);
+      points.add(Offset(x, y));
       _drawText(canvas, _monthLabel(DateTime.now().month - 5 + i), Offset(x - 9, size.height - bottom + 6));
     }
+    path.moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final previous = points[i - 1];
+      final current = points[i];
+      final controlX = (previous.dx + current.dx) / 2;
+      path.cubicTo(controlX, previous.dy, controlX, current.dy, current.dx, current.dy);
+    }
+    final area = Path.from(path)
+      ..lineTo(points.last.dx, top + graphHeight)
+      ..lineTo(points.first.dx, top + graphHeight)
+      ..close();
+    canvas.drawPath(
+      area,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [_blue.withValues(alpha: .19), _blue.withValues(alpha: .005)],
+        ).createShader(Rect.fromLTWH(left, top, size.width - left, graphHeight)),
+    );
     canvas.drawPath(path, line);
+    for (final point in points) {
+      canvas.drawCircle(point, 4.5, Paint()..color = _blue);
+      canvas.drawCircle(point, 2, Paint()..color = _surface);
+    }
   }
 
   @override
@@ -495,42 +643,16 @@ class _OperationScreenState extends State<OperationScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
       children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Centro de Operaciones', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 4),
-                  Text('Todos los precios incluyen IVA 21%', style: TextStyle(color: _muted)),
-                ],
-              ),
-            ),
-            _Tag(text: _isSale ? 'MODO VENTA' : 'MODO COMPRA', color: _isSale ? _teal : _blue),
-          ],
+        _PageHeader(
+          title: 'Operaciones',
+          subtitle: 'Ventas y compras · IVA 21%',
+          action: _Tag(text: _isSale ? 'VENTA' : 'COMPRA', color: _isSale ? _teal : _blue),
         ),
         const SizedBox(height: 20),
-        _Panel(
-          padding: const EdgeInsets.all(6),
-          child: Row(
-            children: [
-              _ModeButton(
-                label: 'Nueva Venta',
-                subtitle: 'Clientes y colaboradores',
-                icon: Icons.point_of_sale_rounded,
-                active: _isSale,
-                onTap: () => _changeMode(true),
-              ),
-              _ModeButton(
-                label: 'Nueva Compra',
-                subtitle: 'Reposición de productos',
-                icon: Icons.add_shopping_cart_rounded,
-                active: !_isSale,
-                onTap: () => _changeMode(false),
-              ),
-            ],
-          ),
+        OperationModeSelector(
+          isSale: _isSale,
+          onSaleSelected: () => _changeMode(true),
+          onPurchaseSelected: () => _changeMode(false),
         ),
         const SizedBox(height: 18),
         _Panel(
@@ -777,35 +899,26 @@ class _StockScreenState extends State<StockScreen> {
           return Stack(
             children: [
               ListView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
                 children: [
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Catálogo y Stock', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                            Text('Precios con IVA 21% incluido', style: TextStyle(color: _muted)),
-                          ],
-                        ),
-                      ),
-                      FilledButton.icon(
-                        onPressed: () => _editProduct(),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Nuevo'),
-                      ),
-                    ],
+                  _PageHeader(
+                    title: 'Catálogo',
+                    subtitle: 'Inventario y precios · IVA incluido',
+                    action: FilledButton.icon(
+                      onPressed: () => _editProduct(),
+                      icon: const Icon(Icons.add_rounded, size: 19),
+                      label: const Text('Nuevo'),
+                    ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 20),
                   _Panel(
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _Stat(label: 'Artículos', value: '${all.length}'),
-                        _Stat(label: 'Stock bajo', value: '$lowCount', color: _amber),
-                        _Stat(label: 'Valor PVP', value: fmtEuro(stockValue), color: _blue),
+                        _Stat(label: 'Artículos', value: '${all.length}', icon: Icons.inventory_2_outlined),
+                        _Stat(label: 'Stock bajo', value: '$lowCount', color: _amber, icon: Icons.warning_amber_rounded),
+                        _Stat(label: 'Valor PVP', value: fmtEuro(stockValue), color: _blue, icon: Icons.euro_rounded),
                       ],
                     ),
                   ),
@@ -1010,14 +1123,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ListView(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
                 children: [
-                  Text(
-                    widget.pendingOnly ? 'Cobros pendientes' : 'Kardex y movimientos',
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.pendingOnly ? 'Ventas pendientes de cobro' : 'Trazabilidad de entradas y salidas · IVA 21% inc.',
-                    style: const TextStyle(color: _muted),
+                  _PageHeader(
+                    title: widget.pendingOnly ? 'Cobros' : 'Movimientos',
+                    subtitle: widget.pendingOnly
+                        ? 'Ventas pendientes de cobro'
+                        : 'Trazabilidad · IVA 21% incluido',
                   ),
                   const SizedBox(height: 16),
                   _Panel(
@@ -1131,23 +1241,14 @@ class _ContactsScreenState extends State<ContactsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Clientes y contactos', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                        Text('Clientes, colaboradores y proveedores', style: TextStyle(color: _muted)),
-                      ],
-                    ),
-                  ),
-                  IconButton.filled(
-                    tooltip: 'Añadir contacto',
-                    onPressed: _add,
-                    icon: const Icon(Icons.person_add_alt_1_rounded),
-                  ),
-                ],
+              _PageHeader(
+                title: 'Contactos',
+                subtitle: 'Clientes, colaboradores y proveedores',
+                action: IconButton.filled(
+                  tooltip: 'Añadir contacto',
+                  onPressed: _add,
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                ),
               ),
               const SizedBox(height: 16),
               _Panel(child: Text('${contacts.length} contactos guardados localmente')),
@@ -1232,6 +1333,139 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 }
 
+class _DashboardHero extends StatelessWidget {
+  const _DashboardHero({required this.amount, required this.onTap});
+
+  final String amount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF203545), Color(0xFF17232F), Color(0xFF17232F)],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFF344957)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: _teal.withValues(alpha: .13),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: const Icon(Icons.account_balance_wallet_outlined, color: _teal, size: 18),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'INGRESOS DEL MES',
+                  style: TextStyle(
+                    color: _muted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const Spacer(),
+                const _Tag(text: 'EUR', color: _teal),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text(
+              amount,
+              style: const TextStyle(
+                color: _heading,
+                fontSize: 34,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.8,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Icon(Icons.check_circle_outline_rounded, color: _teal, size: 16),
+                const SizedBox(width: 7),
+                const Expanded(
+                  child: Text('Operaciones cobradas · IVA incluido', style: TextStyle(color: _muted, fontSize: 12)),
+                ),
+                TextButton.icon(
+                  onPressed: onTap,
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                  label: const Text('Nueva venta'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: _blue,
+                    textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+}
+
+class _PageHeader extends StatelessWidget {
+  const _PageHeader({
+    required this.title,
+    required this.subtitle,
+    this.action,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 4),
+                Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+          if (action != null) ...[
+            const SizedBox(width: 10),
+            action!,
+          ],
+        ],
+      );
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      );
+}
+
 class _MetricCard extends StatelessWidget {
   const _MetricCard({
     required this.title,
@@ -1258,12 +1492,30 @@ class _MetricCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(title, style: const TextStyle(color: _muted, fontWeight: FontWeight.w600))),
-                Icon(icon, color: color),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(color: _muted, fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .11),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: color, size: 18),
+                ),
               ],
             ),
-            Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-            Text(detail, style: TextStyle(color: color, fontSize: 12)),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: -.35),
+            ),
+            Text(detail, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
           ],
         ),
       );
@@ -1289,8 +1541,15 @@ class _Panel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: _surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _outline),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x12000000),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
       child: child,
     );
@@ -1300,7 +1559,7 @@ class _Panel extends StatelessWidget {
           ? content
           : InkWell(
               onTap: onTap,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(18),
               child: content,
             ),
     );
@@ -1314,16 +1573,16 @@ class _AlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: const Color(0xFF25151C),
-        borderRadius: BorderRadius.circular(18),
+        color: const Color(0xFF241B20),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
             decoration: BoxDecoration(
-              border: Border.all(color: _red.withValues(alpha: .55)),
-              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: _red.withValues(alpha: .28)),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               children: [
@@ -1355,7 +1614,11 @@ class _ListRow extends StatelessWidget {
         padding: const EdgeInsets.only(top: 8),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(color: _surfaceAlt, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(
+            color: _surfaceAlt,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: _outline.withValues(alpha: .7)),
+          ),
           child: Row(
             children: [
               if (leading != null) leading!,
@@ -1377,56 +1640,12 @@ class _Tag extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: color.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withValues(alpha: .3)),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: color.withValues(alpha: .22)),
         ),
-        child: Text(text, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-      );
-}
-
-class _ModeButton extends StatelessWidget {
-  const _ModeButton({
-    required this.label,
-    required this.subtitle,
-    required this.icon,
-    required this.active,
-    required this.onTap,
-  });
-  final String label;
-  final String subtitle;
-  final IconData icon;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-            decoration: BoxDecoration(
-              color: active ? _teal.withValues(alpha: .15) : Colors.transparent,
-              border: active ? Border.all(color: _teal) : null,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, color: active ? _teal : _muted),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: TextStyle(fontWeight: FontWeight.bold, color: active ? Colors.white : _muted)),
-                      const SizedBox(height: 2),
-                      Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? _teal : _muted, fontSize: 10)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        child: Text(
+          text,
+          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
         ),
       );
 }
@@ -1491,10 +1710,7 @@ class _ProductCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                _Tag(
-                  text: 'Stock ${product.stock} / mín ${product.minimumStock}',
-                  color: product.isLowStock ? _amber : _teal,
-                ),
+                _Tag(text: 'Stock ${product.stock} · mín ${product.minimumStock}', color: product.isLowStock ? _amber : _teal),
               ],
             ),
             const SizedBox(height: 12),
@@ -1513,9 +1729,13 @@ class _ProductCard extends StatelessWidget {
                 if (product.isLowStock)
                   Expanded(
                     child: FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: _amber, foregroundColor: Colors.black),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _amber,
+                        foregroundColor: const Color(0xFF211A0E),
+                        minimumSize: const Size(0, 42),
+                      ),
                       onPressed: onReplenish,
-                      icon: const Icon(Icons.bolt_rounded),
+                      icon: const Icon(Icons.add_box_outlined, size: 18),
                       label: Text('Reponer (+${product.minimumStock - product.stock})'),
                     ),
                   )
@@ -1558,7 +1778,10 @@ class _MovementCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Text(fmtEuro(movement.totalWithVat), style: const TextStyle(color: _teal, fontWeight: FontWeight.bold)),
+                Text(
+                  fmtEuro(movement.totalWithVat),
+                  style: const TextStyle(color: _heading, fontWeight: FontWeight.w700, fontSize: 15),
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -1569,10 +1792,7 @@ class _MovementCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                _Tag(
-                  text: movement.isPaid ? 'Cobrado' : 'Pendiente',
-                  color: movement.isPaid ? _teal : _red,
-                ),
+                _Tag(text: movement.isPaid ? 'Cobrado' : 'Pendiente', color: movement.isPaid ? _teal : _amber),
                 const Spacer(),
                 if (onCollect != null)
                   TextButton.icon(
@@ -1593,19 +1813,40 @@ class _MovementCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.color});
+  const _Stat({required this.label, required this.value, this.color, this.icon});
   final String label;
   final String value;
   final Color? color;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Flexible(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: _muted, fontSize: 11)),
-            const SizedBox(height: 5),
-            Text(value, style: TextStyle(color: color ?? Colors.white, fontWeight: FontWeight.bold)),
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: color ?? _muted, size: 14),
+                  const SizedBox(width: 5),
+                ],
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: _muted, fontSize: 10, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: color ?? _heading, fontSize: 15, fontWeight: FontWeight.w700),
+            ),
           ],
         ),
       );
