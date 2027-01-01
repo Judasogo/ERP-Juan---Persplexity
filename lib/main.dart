@@ -7,6 +7,7 @@ import 'models/sale_line_item.dart';
 import 'models/transaction_model.dart';
 import 'utils/money.dart';
 import 'views/operation_mode_selector.dart';
+import 'views/quick_operation_sheet.dart';
 
 void main() => runApp(const ErpJuanApp());
 
@@ -194,7 +195,26 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(icon: Icon(Icons.groups_rounded), label: 'Clientes'),
         ],
       ),
+      floatingActionButton: _selectedIndex == 0
+          ? FloatingActionButton.extended(
+              heroTag: 'quick-operation-fab',
+              onPressed: _openQuickOperation,
+              icon: const Icon(Icons.flash_on_rounded),
+              label: const Text('Operación rápida'),
+            )
+          : null,
     );
+  }
+
+  Future<void> _openQuickOperation() async {
+    final registered = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const QuickOperationSheet(),
+    );
+    if (registered == true && mounted) _refresh();
   }
 }
 
@@ -277,17 +297,11 @@ class DashboardScreen extends StatelessWidget {
                     icon: const Icon(Icons.refresh_rounded, size: 20),
                   ),
                   const SizedBox(width: 6),
-                  IconButton.filled(
-                    tooltip: 'Nueva operación',
-                    onPressed: () => onNavigate(1),
-                    icon: const Icon(Icons.add_rounded),
-                  ),
                 ],
               ),
               const SizedBox(height: 20),
               _DashboardHero(
                 amount: fmtEuro(income),
-                onTap: () => onNavigate(1),
               ),
               const SizedBox(height: 18),
               if (pending.isNotEmpty)
@@ -525,7 +539,9 @@ class _OperationScreenState extends State<OperationScreen> {
   bool _isSale = true;
   bool _paid = true;
   bool _partnerPrice = false;
+  bool _freePrice = false;
   bool _loading = true;
+  final TextEditingController _priceController = TextEditingController();
 
   @override
   void initState() {
@@ -547,8 +563,15 @@ class _OperationScreenState extends State<OperationScreen> {
         _contactId = _defaultContact()?.id;
       }
       _partnerPrice = _selectedContact?.type == 'COLABORADOR';
+      _syncPriceField();
       _loading = false;
     });
+  }
+
+  @override
+  void dispose() {
+    _priceController.dispose();
+    super.dispose();
   }
 
   Contact? _defaultContact() {
@@ -565,6 +588,8 @@ class _OperationScreenState extends State<OperationScreen> {
       _cart.clear();
       _contactId = _defaultContact()?.id;
       _partnerPrice = false;
+      _freePrice = false;
+      _syncPriceField();
     });
   }
 
@@ -587,6 +612,19 @@ class _OperationScreenState extends State<OperationScreen> {
           ? product.costWithVat
           : (_partnerPrice ? product.partnerWithVat : product.retailWithVat);
 
+  double get _unitPrice {
+    final product = _selectedProduct;
+    if (product == null) return 0;
+    return _freePrice ? parseEuro(_priceController.text) : _price(product);
+  }
+
+  void _syncPriceField({bool force = false}) {
+    final product = _selectedProduct;
+    if (product != null && (force || !_freePrice)) {
+      _priceController.text = fmtEuro(_price(product)).replaceAll(' €', '');
+    }
+  }
+
   List<Contact> get _availableContacts => _contacts
       .where((contact) => _isSale ? contact.type != 'PROVEEDOR' : contact.type == 'PROVEEDOR')
       .toList();
@@ -600,15 +638,24 @@ class _OperationScreenState extends State<OperationScreen> {
       _message('Stock insuficiente para ${product.name}.');
       return;
     }
+    final unitPrice = _unitPrice;
+    if (!unitPrice.isFinite ||
+        unitPrice < 0 ||
+        (_freePrice && !isValidEuroInput(_priceController.text))) {
+      _message('Introduce un precio unitario válido.');
+      return;
+    }
     setState(() {
-      final index = _cart.indexWhere((item) => item.product.id == product.id);
+      final index = _cart.indexWhere(
+        (item) => item.product.id == product.id && item.unitPriceWithVat == unitPrice,
+      );
       if (index >= 0) {
         _cart[index] = _cart[index].copyWith(quantity: _cart[index].quantity + _quantity);
       } else {
         _cart.add(SaleLineItem(
           product: product,
           quantity: _quantity,
-          unitPriceWithVat: _price(product),
+          unitPriceWithVat: unitPrice,
         ));
       }
     });
@@ -671,7 +718,7 @@ class _OperationScreenState extends State<OperationScreen> {
                 ],
               ),
               DropdownButtonFormField<int>(
-                key: ValueKey(_contactId),
+                key: ValueKey(_isSale),
                 initialValue: _contactId,
                 decoration: InputDecoration(
                   labelText: _isSale ? 'Seleccionar cliente / colaborador' : 'Seleccionar proveedor',
@@ -687,6 +734,7 @@ class _OperationScreenState extends State<OperationScreen> {
                   final contact = _availableContacts.where((item) => item.id == value);
                   if (_isSale && contact.isNotEmpty) {
                     _partnerPrice = contact.first.type == 'COLABORADOR';
+                    _syncPriceField();
                   }
                 }),
               ),
@@ -694,7 +742,6 @@ class _OperationScreenState extends State<OperationScreen> {
               const Text('Producto', style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               DropdownButtonFormField<int>(
-                key: ValueKey(_productId),
                 initialValue: _productId,
                 decoration: const InputDecoration(labelText: 'Seleccionar artículo'),
                 items: _products
@@ -703,7 +750,10 @@ class _OperationScreenState extends State<OperationScreen> {
                           child: Text('${item.name} · Stock ${item.stock} · ${fmtEuro(_price(item))}'),
                         ))
                     .toList(),
-                onChanged: (value) => setState(() => _productId = value),
+                onChanged: (value) => setState(() {
+                  _productId = value;
+                  _syncPriceField(force: true);
+                }),
               ),
               if (_selectedProduct case final product?) ...[
                 const SizedBox(height: 10),
@@ -722,8 +772,36 @@ class _OperationScreenState extends State<OperationScreen> {
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Tarifa colaborador'),
                     value: _partnerPrice,
-                    onChanged: (value) => setState(() => _partnerPrice = value),
+                    onChanged: (value) => setState(() {
+                      _partnerPrice = value;
+                      _syncPriceField();
+                    }),
                   ),
+                if (_isSale) ...[
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Precio libre'),
+                    subtitle: const Text('Define un precio unitario para esta venta'),
+                    value: _freePrice,
+                    onChanged: (value) => setState(() {
+                      _freePrice = value;
+                      _syncPriceField();
+                    }),
+                  ),
+                  if (_freePrice)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: TextField(
+                        controller: _priceController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Precio unitario (IVA incluido)',
+                          hintText: '0,00',
+                          prefixIcon: Icon(Icons.euro_rounded),
+                        ),
+                      ),
+                    ),
+                ],
               ],
               const SizedBox(height: 12),
               Row(
@@ -826,7 +904,6 @@ class _OperationScreenState extends State<OperationScreen> {
               TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Nombre')),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                key: ValueKey(type),
                 initialValue: type,
                 items: const [
                   DropdownMenuItem(value: 'CLIENTE', child: Text('Cliente final')),
@@ -1305,7 +1382,6 @@ class _ContactsScreenState extends State<ContactsScreen> {
               TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Nombre')),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                key: ValueKey(type),
                 initialValue: type,
                 items: const [
                   DropdownMenuItem(value: 'CLIENTE', child: Text('Cliente final')),
@@ -1334,10 +1410,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
 }
 
 class _DashboardHero extends StatelessWidget {
-  const _DashboardHero({required this.amount, required this.onTap});
+  const _DashboardHero({required this.amount});
 
   final String amount;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -1395,20 +1470,13 @@ class _DashboardHero extends StatelessWidget {
               children: [
                 const Icon(Icons.check_circle_outline_rounded, color: _teal, size: 16),
                 const SizedBox(width: 7),
-                const Expanded(
-                  child: Text('Operaciones cobradas · IVA incluido', style: TextStyle(color: _muted, fontSize: 12)),
-                ),
-                TextButton.icon(
-                  onPressed: onTap,
-                  iconAlignment: IconAlignment.end,
-                  icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                  label: const Text('Nueva venta'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: _blue,
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                Expanded(
+                  child: Text(
+                    'Ventas cobradas · ${_monthLabel(DateTime.now().month)}',
+                    style: const TextStyle(color: _muted, fontSize: 12),
                   ),
                 ),
+                const _Tag(text: 'IVA incluido', color: _teal),
               ],
             ),
           ],
