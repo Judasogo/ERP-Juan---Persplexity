@@ -9,6 +9,9 @@ double ivaDeTotal(double total) => total - sinIva(total);
 String fmtEuro(num amount) =>
     '${amount.toStringAsFixed(2).replaceAll('.', ',')} €';
 
+bool isValidEuroInput(String value) =>
+    RegExp(r'^\d+(?:[,.]\d{1,2})?$').hasMatch(value.trim());
+
 double parseEuro(String value) {
   final normalized = value.trim().replaceAll(' ', '');
   final decimalSeparator = normalized.lastIndexOf(RegExp(r'[,.]'));

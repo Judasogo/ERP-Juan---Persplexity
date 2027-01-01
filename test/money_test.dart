@@ -13,6 +13,9 @@ void main() {
       expect(fmtEuro(25), '25,00 €');
       expect(parseEuro('1.234,56'), 1234.56);
       expect(parseEuro('25.50'), 25.5);
+      expect(isValidEuroInput('25,50'), isTrue);
+      expect(isValidEuroInput('abc'), isFalse);
+      expect(isValidEuroInput('-2'), isFalse);
     });
   });
 }

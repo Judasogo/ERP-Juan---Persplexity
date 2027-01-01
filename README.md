@@ -5,7 +5,9 @@ Aplicación Android de gestión empresarial offline, creada con Flutter y Dart a
 ## Funciones
 
 - Inicio con resumen de cobros, ingresos y valor del inventario.
+- Botón flotante de operación rápida para registrar ventas o compras con contactos existentes, sin crear contactos durante el flujo.
 - Ventas con carrito de varios productos, tarifa PVP o colaborador e IVA del 21%.
+- Precio unitario libre para ventas normales y rápidas.
 - Compras y reposición rápida hasta el stock mínimo.
 - Validación atómica de existencias: una venta sin stock suficiente no modifica la base de datos.
 - Catálogo, contactos, cobros pendientes e historial con anulación y ajuste de stock.
