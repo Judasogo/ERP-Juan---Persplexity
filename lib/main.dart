@@ -6,6 +6,7 @@ import 'models/product.dart';
 import 'models/sale_line_item.dart';
 import 'models/transaction_model.dart';
 import 'utils/money.dart';
+import 'views/company_info_screen.dart';
 import 'views/operation_mode_selector.dart';
 import 'views/quick_operation_sheet.dart';
 
@@ -164,6 +165,7 @@ class _MainShellState extends State<MainShell> {
       DashboardScreen(
         onNavigate: (index) => setState(() => _selectedIndex = index),
         onRefresh: _refresh,
+        onCompanyInfo: _openCompanyInfo,
       ),
       OperationScreen(onChanged: _refresh),
       StockScreen(onChanged: _refresh),
@@ -216,17 +218,27 @@ class _MainShellState extends State<MainShell> {
     );
     if (registered == true && mounted) _refresh();
   }
+
+  Future<void> _openCompanyInfo() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const CompanyInfoScreen(),
+      ),
+    );
+  }
 }
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     required this.onNavigate,
     required this.onRefresh,
+    required this.onCompanyInfo,
     super.key,
   });
 
   final ValueChanged<int> onNavigate;
   final VoidCallback onRefresh;
+  final VoidCallback onCompanyInfo;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<List<Object>>(
@@ -250,47 +262,77 @@ class DashboardScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [_blue, Color(0xFF537ED0)],
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      label: 'Abrir información de la empresa ERP Juan',
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: onCompanyInfo,
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [_blue, Color(0xFF537ED0)],
+                                    ),
+                                    borderRadius: BorderRadius.circular(15),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: _blue.withValues(alpha: .18),
+                                        blurRadius: 18,
+                                        offset: const Offset(0, 5),
+                                      ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Text(
+                                    'J',
+                                    style: TextStyle(
+                                      fontSize: 23,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF101925),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'ERP Juan',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -.3,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Información de empresa',
+                                        style: TextStyle(color: _muted, fontSize: 11),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.arrow_forward_ios_rounded, color: _muted, size: 14),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(15),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _blue.withValues(alpha: .18),
-                          blurRadius: 18,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      'J',
-                      style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Color(0xFF101925)),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('ERP Juan', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -.3)),
-                        SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(Icons.circle, color: _teal, size: 8),
-                            SizedBox(width: 6),
-                            Text('Sistema local activo', style: TextStyle(color: _muted, fontSize: 11)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(width: 10),
                   IconButton.filledTonal(
                     tooltip: 'Actualizar',
                     onPressed: onRefresh,
